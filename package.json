@@ -4,7 +4,8 @@
 	"description": "kixel.me: Luke Curley's links page",
 	"scripts": {
 		"dev": "wrangler dev --port 8788",
-		"deploy": "wrangler deploy"
+		"deploy": "wrangler deploy",
+		"gif": "nix shell nixpkgs#python3 nixpkgs#resvg nixpkgs#gifsicle nixpkgs#imagemagick -c python3 avatar-gif.py public/avatar.svg public/avatar.gif"
 	},
 	"devDependencies": {
 		"wrangler": "^4.166.0"
