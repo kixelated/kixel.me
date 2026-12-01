@@ -87,13 +87,13 @@ def look(x, y, seconds):
 hold(280)
 blink()
 hold(160)
-look(0.45, 0.2, 0.7)
+look(0.9, 0.3, 0.9)
 hold(220)
-look(-0.35, -0.1, 0.9)
+look(-0.8, -0.15, 1.2)
 hold(120)
 blink()
 hold(180)
-look(0.0, 0.0, 0.7)
+look(0.0, 0.0, 0.9)
 frames.pop()  # the glance home ends on the opening frame, which the loop shows next
 
 with tempfile.TemporaryDirectory() as tmp:
