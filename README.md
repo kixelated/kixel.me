@@ -1,6 +1,6 @@
 # kixel.me
 
-Luke Curley's links page: a big hand-drawn cat that watches your cursor, and links grouped as MoQ, Company, Misc, and Social.
+Luke Curley's links page pairs a hand-drawn cat that watches your cursor with links to MoQ, Kixel, projects, and social profiles.
 
 It's static files served by Cloudflare static assets, with no build step:
 
