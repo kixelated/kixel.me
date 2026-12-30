@@ -1,13 +1,41 @@
 {
 	"name": "kixel-me",
+	"type": "module",
 	"private": true,
-	"description": "kixel.me: Luke Curley's links page",
+	"description": "kixel.me: Luke Curley's links and blog",
 	"scripts": {
-		"dev": "wrangler dev --port 8788",
-		"deploy": "wrangler deploy",
+		"dev": "astro dev --port 8788",
+		"build": "astro build",
+		"preview": "wrangler dev --port 8788",
+		"check": "just check",
+		"test": "bun test",
+		"deploy": "bun run build && wrangler deploy",
 		"gif": "nix shell nixpkgs#python3 nixpkgs#resvg nixpkgs#gifsicle nixpkgs#imagemagick -c python3 avatar-gif.py public/avatar.svg public/avatar.gif"
 	},
+	"dependencies": {
+		"astro": "^7.5.3"
+	},
 	"devDependencies": {
+		"@astrojs/mdx": "8.2.1",
+		"@astrojs/rss": "^4.0.20",
+		"@astrojs/ts-content-mapper": "^0.2.1",
+		"@biomejs/biome": "^2.6.11",
+		"@tailwindcss/typography": "^0.5.20",
+		"@tailwindcss/vite": "^4.3.5",
+		"@takumi-rs/core": "2.24.2",
+		"@types/bun": "^1.5.0",
+		"@types/hast": "^3.0.5",
+		"@types/node": "^26.6.12",
+		"entities": "^9.0.0",
+		"hast-util-from-html": "^2.1.0",
+		"hast-util-to-mdast": "^10.1.4",
+		"mdast-util-gfm": "^3.1.0",
+		"mdast-util-to-markdown": "^2.2.6",
+		"shiki": "^4.7.0",
+		"tailwindcss": "^4.3.5",
+		"typescript": "^7.1.0",
+		"vite": "^8.4.1",
 		"wrangler": "^4.166.0"
-	}
+	},
+	"packageManager": "bun@1.4.5"
 }

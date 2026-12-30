@@ -1,0 +1,293 @@
+---
+import Author from "@/components/author.astro";
+import MotionToggle from "@/components/motion-toggle.astro";
+import { longDate } from "@/lib/posts";
+import { AUTHORS, DEFAULT_AUTHOR, day, jsonLd } from "@/lib/schema";
+import { markdownPath, SITE, SITE_DESCRIPTION, SITE_TAGLINE, SITE_TITLE } from "@/lib/site";
+import "./global.css";
+
+interface Props {
+	title?: string;
+	description?: string;
+	cover?: string;
+	// The page draws its own layout instead of sitting in the reading column.
+	bare?: boolean;
+	// Omit the header and footer (used by the minimalist homepage).
+	chromeless?: boolean;
+
+	frontmatter?: {
+		title: string;
+		// YAML parses an unquoted date into a Date.
+		date?: Date | string;
+		// Set when a post is meaningfully revised; feeds dateModified and the sitemap's lastmod.
+		updated?: Date | string;
+		description?: string;
+		author?: string;
+		cover?: string;
+	};
+}
+
+let { title, frontmatter, description, cover: coverProp, bare, chromeless } = Astro.props;
+if (frontmatter?.title) title = frontmatter.title;
+if (frontmatter?.description) description = frontmatter.description;
+
+const canonicalPath = Astro.url.pathname === "/" ? "/" : `${Astro.url.pathname.replace(/\/$/, "")}/`;
+const pageUrl = new URL(canonicalPath, SITE).toString();
+const missing = /^\/404\/?$/.test(canonicalPath);
+const markdownUrl = missing ? undefined : markdownPath(canonicalPath);
+const canonicalUrl = missing ? undefined : pageUrl;
+const fullTitle = title && title !== SITE_TITLE ? `${title} - ${SITE_TITLE}` : SITE_TITLE;
+const fullDescription = description || SITE_DESCRIPTION;
+
+// Blog posts use their generated 1200x675 OG card (`/og/blog/<slug>.png`) while
+// keeping `frontmatter.cover` as the raw cover art for index cards.
+const blogSlug = frontmatter?.date ? canonicalPath.match(/^\/blog\/([^/]+)\/?$/)?.[1] : undefined;
+const cover = blogSlug ? `/og/blog/${blogSlug}.png` : (coverProp ?? frontmatter?.cover);
+const ogImage = new URL(cover ?? "/og/page/home.png", SITE).toString();
+
+const authorHandle = frontmatter?.author ?? DEFAULT_AUTHOR;
+const date = frontmatter?.date ? longDate(frontmatter.date) : undefined;
+const updated = frontmatter?.updated ? longDate(frontmatter.updated) : undefined;
+
+const nav = [
+	{ href: "/blog", word: "Blog" },
+	{ href: "/rss.xml", word: "RSS" },
+];
+const isActive = (href: string) => href !== "/rss.xml" && canonicalPath.startsWith(href);
+
+const schema = jsonLd(
+	blogSlug && frontmatter?.date
+		? {
+				url: pageUrl,
+				title: frontmatter.title,
+				description: fullDescription,
+				image: ogImage,
+				author: authorHandle,
+				date: frontmatter.date,
+				// A blank `updated:` parses as null; treat it as unset, as the sitemap does.
+				updated: frontmatter.updated || undefined,
+			}
+		: undefined,
+);
+---
+
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="description" content={fullDescription} />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<link rel="icon" type="image/svg+xml" href="/avatar.svg" />
+		<link rel="icon" type="image/png" href="/favicon.png" />
+		<link rel="apple-touch-icon" href="/favicon.png" />
+		<link rel="alternate" type="application/rss+xml" title="kixel.me RSS Feed" href={`${SITE}/rss.xml`} />
+		{canonicalUrl && <link rel="canonical" href={canonicalUrl} />}
+		{markdownUrl && <link rel="alternate" type="text/markdown" href={markdownUrl} />}
+		<meta name="generator" content={Astro.generator} />
+		<title>{fullTitle}</title>
+
+		<!-- Open Graph -->
+		<meta property="og:type" content={blogSlug ? "article" : "website"} />
+		<meta property="og:title" content={fullTitle} />
+		<meta property="og:description" content={fullDescription} />
+		<meta property="og:url" content={pageUrl} />
+		<meta property="og:site_name" content="kixel.me" />
+		<meta property="og:image" content={ogImage} />
+
+		<!-- Twitter Card -->
+		<meta name="twitter:card" content="summary_large_image" />
+		<meta name="twitter:title" content={fullTitle} />
+		<meta name="twitter:description" content={fullDescription} />
+		<meta name="twitter:image" content={ogImage} />
+
+		<!-- Theme color -->
+		<meta name="theme-color" content="#0f172a" />
+
+		<script type="application/ld+json" set:html={schema} />
+
+		<!-- `.js` gates the scribble draw-in so underlines stay visible if scripts never run.
+		The saved motion choice is applied before first paint so nothing starts and then stops. -->
+		<script is:inline>
+			(() => {
+				const root = document.documentElement;
+				root.classList.add("js");
+				try {
+					const motion = localStorage.getItem("motion");
+					if (motion === "off") root.classList.add("still");
+					if (motion === "on") root.classList.add("moving");
+				} catch {}
+			})();
+		</script>
+	</head>
+	<body class="relative flex min-h-screen flex-col">
+		{
+			chromeless ? (
+				<slot />
+			) : (
+				<>
+					<header class="sticky top-0 z-20 border-b border-line bg-bg/85 backdrop-blur-md">
+						<div class="relative mx-auto flex max-w-5xl items-center justify-between gap-4 px-5 py-3 md:px-8">
+							<a
+								href="/"
+								class="inline-flex shrink-0 items-center gap-2.5 transition-opacity hover:opacity-85"
+								aria-label="kixel.me home"
+							>
+								<img src="/avatar.svg" class="h-8 w-8 rounded-lg border border-line-strong" alt="" />
+								<span class="font-display text-[1.05rem] font-bold tracking-[-0.02em] text-ink">kixel.me</span>
+							</a>
+
+							<nav class="flex items-center gap-1 text-[0.92rem] font-medium text-ink-2 sm:gap-2" aria-label="Main">
+								{nav.map(({ href, word }) => (
+									<a
+										href={href}
+										aria-current={isActive(href) ? "page" : undefined}
+										class:list={[
+											"rounded-md px-2.5 py-1.5 transition-colors hover:bg-tint hover:text-ink",
+											isActive(href) && "text-ink underline decoration-accent decoration-2 underline-offset-[6px]",
+										]}
+									>
+										{word}
+									</a>
+								))}
+								<a
+									href="https://github.com/kixelated"
+									class="ml-1 inline-flex items-center opacity-90 transition hover:-translate-y-px hover:opacity-100"
+									title="GitHub"
+								>
+									<img src="/icons/social/github.svg" class="h-6 w-auto" alt="GitHub" />
+								</a>
+							</nav>
+						</div>
+					</header>
+
+					<main class="relative z-1 flex-1 overflow-x-clip">
+						{bare ? (
+							<slot />
+						) : (
+							<article class="markdown mx-auto max-w-176 px-5 pb-24 pt-14 md:px-0">
+								{date && (
+									<p class="label not-prose mb-5 flex flex-wrap items-center gap-x-2.5 gap-y-1">
+										<a href="/blog" class="text-ink-2 no-underline transition-colors hover:text-accent-ink">
+											<span aria-hidden="true">←</span> Blog
+										</a>
+										<span aria-hidden="true" class="text-line-strong">/</span>
+										<time datetime={frontmatter?.date && day(frontmatter.date)}>{date}</time>
+										{updated && (
+											<>
+												<span aria-hidden="true" class="text-line-strong">/</span>
+												<span>
+													Updated <time datetime={frontmatter?.updated && day(frontmatter.updated)}>{updated}</time>
+												</span>
+											</>
+										)}
+										<span aria-hidden="true" class="text-line-strong">/</span>
+										{AUTHORS.has(authorHandle) ? (
+											<a
+												href={AUTHORS.get(authorHandle)?.url}
+												class="text-ink-2 no-underline transition-colors hover:text-accent-ink"
+											>
+												@{authorHandle}
+											</a>
+										) : (
+											<span>@{authorHandle}</span>
+										)}
+									</p>
+								)}
+								<slot />
+								{blogSlug && <Author />}
+							</article>
+						)}
+					</main>
+
+					<footer class="relative z-1 border-t border-line bg-surface">
+						<!-- The kixel.me cat peeking over the footer's top edge. -->
+						<div class="cat" aria-hidden="true" data-loop>
+							<svg class="boil-always" viewBox="20 20 216 175" aria-hidden="true">
+								<use href="/avatar.svg#body" />
+								<use href="/avatar.svg#eye-l" />
+								<use href="/avatar.svg#eye-r" />
+							</svg>
+						</div>
+						<div class="mx-auto max-w-5xl px-5 py-12 md:px-8">
+							<div class="grid gap-10 sm:grid-cols-3">
+								<div class="flex flex-col items-start gap-3">
+									<a href="/" class="inline-flex items-center gap-2.5">
+										<img src="/avatar.svg" class="h-7 w-7 rounded-md border border-line-strong" alt="" />
+										<span class="font-display font-bold tracking-[-0.02em] text-ink">{SITE_TITLE}</span>
+									</a>
+									<p class="text-[0.9rem] leading-relaxed text-ink-3">{SITE_TAGLINE}</p>
+									<MotionToggle class="mt-1" />
+								</div>
+								<div class="flex flex-col gap-2 text-[0.9rem] text-ink-2">
+									<span class="label mb-1">Site</span>
+									<a href="/" class="transition-colors hover:text-ink">Home</a>
+									<a href="/blog" class="transition-colors hover:text-ink">Blog</a>
+									<a href="/rss.xml" class="transition-colors hover:text-ink">RSS</a>
+									<a href="/llms.txt" class="transition-colors hover:text-ink">llms.txt</a>
+								</div>
+								<div class="flex flex-col gap-2 text-[0.9rem] text-ink-2">
+									<span class="label mb-1">Elsewhere</span>
+									<a href="https://moq.dev" class="transition-colors hover:text-ink">moq.dev</a>
+									<a href="https://kixel.us" class="transition-colors hover:text-ink">kixel.us</a>
+									<a href="https://github.com/kixelated" class="transition-colors hover:text-ink">GitHub</a>
+									<a href="https://x.com/kixelated" class="transition-colors hover:text-ink">X</a>
+									<a href="https://bsky.app/profile/kixel.me" class="transition-colors hover:text-ink">Bluesky</a>
+								</div>
+							</div>
+						</div>
+					</footer>
+				</>
+			)
+		}
+	</body>
+</html>
+
+<script>
+	import { isStill, setStill, whileLive } from "@/lib/motion";
+
+	const toggles = document.querySelectorAll<HTMLButtonElement>("[data-motion-toggle]");
+	const showMotion = () => {
+		const still = isStill();
+		for (const toggle of toggles) {
+			toggle.toggleAttribute("data-still", still);
+			toggle.setAttribute("aria-label", still ? "Play motion" : "Pause motion");
+		}
+	};
+	for (const toggle of toggles) toggle.addEventListener("click", () => setStill(!isStill()));
+	document.addEventListener("motion", showMotion);
+	matchMedia("(prefers-reduced-motion: reduce)").addEventListener("change", showMotion);
+	showMotion();
+
+	// CSS loops hold still while their section is offscreen.
+	for (const el of document.querySelectorAll("[data-loop]")) {
+		whileLive(el, (live) => el.classList.toggle("offscreen", !live));
+	}
+
+	// Draw in hand-drawn heading underlines once they enter the viewport.
+	const scribbles = document.querySelectorAll(".scribble");
+	if (scribbles.length) {
+		const observer = new IntersectionObserver(
+			(entries) => {
+				for (const entry of entries) {
+					if (!entry.isIntersecting) continue;
+					entry.target.classList.add("in");
+					observer.unobserve(entry.target);
+				}
+			},
+			{ threshold: 0.1 },
+		);
+		for (const el of scribbles) observer.observe(el);
+	}
+</script>
+
+<style>
+	@reference "./global.css";
+
+	/* The cat stands behind the footer's top edge, cropped at the shoulders. */
+	.cat {
+		@apply pointer-events-none absolute bottom-full right-5 h-20 w-24 overflow-hidden sm:right-[10%] md:h-24 md:w-28;
+	}
+	.cat svg {
+		@apply absolute inset-x-0 top-0 h-auto w-full;
+	}
+</style>
