@@ -7,7 +7,7 @@ date: 2026-12-30
 
 # Clean-Room H.264 and Opus Without C
 
-{/* OUTLINE DRAFT — rename without leading `_` when ready to publish */}
+{/* OUTLINE DRAFT: rename without leading `_` when ready to publish */}
 
 ## Hook
 - Every time you touch video or audio in Rust, you end up shelling out to `ffmpeg`, compiling `libx264`, or wrestling with system `-dev` packages and C headers.
@@ -22,12 +22,12 @@ date: 2026-12-30
 
 ## Opus (All in Rattle)
 - Scalar port of `libopus 1.6.1`, written completely in Rattle.
-- Proves no input panics or reads out of bounds — untrusted audio packets can't crash or exploit your server.
+- Proves no input panics or reads out of bounds, so untrusted audio packets can't crash or exploit your server.
 - Matches **12/12** RFC 8251 test vectors bit-for-bit.
 
 ## Linux Hardware Without `-dev` Header Hell
 - ALSA, PipeWire, VA-API, and NVIDIA libraries loaded at runtime via `dlopen`; V4L2 talks to kernel ioctls directly.
-- `cargo add` and build — no hunting for 12 distro packages just to compile.
+- `cargo add` and build. No hunting for 12 distro packages just to compile.
 
 ## FIN
 - Why codecs are the perfect target for AI + formal verification: dense specs, huge conformance suites, terrifying attack surfaces, and decades of C inertia.

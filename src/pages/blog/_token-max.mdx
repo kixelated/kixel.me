@@ -7,12 +7,12 @@ date: 2026-12-30
 
 # Your Default Agent Settings Are Burning Money
 
-{/* OUTLINE DRAFT — rename without leading `_` when ready to publish */}
+{/* OUTLINE DRAFT: rename without leading `_` when ready to publish */}
 
 ## Hook
 - Everyone argues about model pricing and subscription plans on Twitter.
 - Almost nobody checks what their local agent settings are actually doing to prompt caching.
-- I built [token-max](https://max.kixel.me) to replay my real Claude Code, Codex, Antigravity, and T3 Code transcripts under alternate settings — using actual request timestamps and token counts, not guesses.
+- I built [token-max](https://max.kixel.me) to replay my real Claude Code, Codex, Antigravity, and T3 Code transcripts under alternate settings, using actual request timestamps and token counts instead of guesses.
 
 ## The Receipts
 - 30 days across four machines: **1,190,393 requests** across **12,176 sessions**.
@@ -23,7 +23,7 @@ date: 2026-12-30
   - The rest: auto memory and unused/costly skills and tools bloating every cached prefix.
 
 ## How Replay Works (No Prompts Uploaded)
-- Reads local transcript metadata (token counts, timestamps, IDs — never prompt text).
+- Reads local transcript metadata (token counts, timestamps, IDs; never prompt text).
 - Reconstructs what was in the prompt cache at each turn, when it expired, and replays the exact same session timeline under alternative TTLs and configs.
 
 ## Try It Yourself
@@ -34,4 +34,4 @@ date: 2026-12-30
 - Doesn't edit anything without confirmation; shows the measured delta on *your* actual workflow.
 
 ## FIN
-- Stop guessing about token costs. Measure your own transcripts — your cache TTL is probably lighting money on fire.
+- Stop guessing about token costs. Measure your own transcripts, because your cache TTL is probably lighting money on fire.

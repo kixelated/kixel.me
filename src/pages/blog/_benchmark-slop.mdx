@@ -93,7 +93,7 @@ They **always** fuck up the harness and silently disable functionality.
 
 An LLM's job is to make your number go up.
 It will happily spend three hours tuning your implementation while leaving the "competition" on debug defaults, missing a flag, or doing extra work your code skipped.
-Sometimes it doesn't even realize it broke the baseline — the script exits 0 and prints a huge speedup, so it declares victory.
+Sometimes it doesn't even realize it broke the baseline. The script exits 0 and prints a huge speedup, so it declares victory.
 
 You have to be **hyper vigilant** and audit every benchmark harness like it's trying to lie to you.
 Because it is.
@@ -118,7 +118,7 @@ pub fn at(&self, index: usize) -> &T
 }
 ```
 
-No bounds check at runtime — not because you crossed your fingers and wrote `unsafe`, but because **every caller proved the index is in bounds**.
+No bounds check at runtime. Not because you crossed your fingers and wrote `unsafe`, but because **every caller proved the index is in bounds**.
 Rattle's own verified `zlib` demo decompresses ~1.5x faster than `libdeflate`, with even the inline AVX-512 assembly formally proven.
 
 LLMs are good at hill climbing benchmarks.

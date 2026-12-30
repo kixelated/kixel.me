@@ -7,7 +7,7 @@ date: 2026-12-30
 
 # Unit Tests Don't Catch LLM Bugs
 
-{/* OUTLINE DRAFT — rename without leading `_` when ready to publish */}
+{/* OUTLINE DRAFT: rename without leading `_` when ready to publish */}
 
 ## Hook
 - Ask an LLM to write a protocol handler, job scheduler, or retry state machine, plus unit tests.
@@ -21,7 +21,7 @@ date: 2026-12-30
 ## Enter `klaw`
 - [klaw](https://klaw.kixel.me): zero feature flags, implement `Machine` (`events`, `step`, invariants), and let it exhaustively explore every reachable state and interleaving.
 - Show the tiny `Job` (`Start`, `Cancel`, `Complete`) example from `klaw`'s README.
-- When an invariant breaks, you get the exact shortest sequence of events that triggered the bug — which you can paste straight back into your coding agent.
+- When an invariant breaks, you get the exact shortest sequence of events that triggered the bug, ready to paste straight back into your coding agent.
 
 ## Model Checking as an Agent Loop
 - The best way to supervise LLMs isn't reading every line of diff with tired eyes.
