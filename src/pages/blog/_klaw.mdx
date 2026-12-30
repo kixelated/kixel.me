@@ -1,0 +1,31 @@
+---
+layout: "@/layouts/global.astro"
+title: "Unit Tests Don't Catch LLM Bugs"
+description: LLMs write plausible state machines with cursed edge cases. Exhaustive model checking catches them.
+date: 2026-12-30
+---
+
+# Unit Tests Don't Catch LLM Bugs
+
+{/* OUTLINE DRAFT: rename without leading `_` when ready to publish */}
+
+## Hook
+- Ask an LLM to write a protocol handler, job scheduler, or retry state machine, plus unit tests.
+- Every single test will pass on the first try.
+- Then production hits the one 4-step event interleaving neither you nor the LLM thought to test, and a canceled job completes twice.
+
+## Why TLA+ Wasn't Enough
+- Formal model checkers like TLA+ are awesome, until your spec drifts away from your actual Rust code the week after you write it.
+- What you want is a tiny model checker **in Rust**, checking the actual state machine and invariants right inside `cargo test`.
+
+## Enter `klaw`
+- [klaw](https://klaw.kixel.me): zero feature flags, implement `Machine` (`events`, `step`, invariants), and let it exhaustively explore every reachable state and interleaving.
+- Show the tiny `Job` (`Start`, `Cancel`, `Complete`) example from `klaw`'s README.
+- When an invariant breaks, you get the exact shortest sequence of events that triggered the bug, ready to paste straight back into your coding agent.
+
+## Model Checking as an Agent Loop
+- The best way to supervise LLMs isn't reading every line of diff with tired eyes.
+- It's writing fail-closed mechanical gates (model checkers, property tests, Rattle proofs) that force the model to fix the bug before a human ever sees the PR.
+
+## FIN
+- Write the invariants, not 50 mock-heavy unit tests. Let `klaw` find the weird states.

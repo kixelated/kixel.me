@@ -1,0 +1,28 @@
+---
+// The sign-off at the bottom of every post: avatar plus wherever you can find me.
+import { homepage, socials } from "@/socials";
+---
+
+<aside class="not-prose mt-14 flex items-center gap-4 border-t border-line pt-8">
+	<a href={homepage} class="shrink-0" aria-label="@kixelated">
+		<img src="/avatar.svg" class="h-16 w-16 rounded-full border border-line-strong" alt="@kixelated" />
+	</a>
+	<div class="flex flex-col gap-2">
+		<a href={homepage} rel="me" class="font-bold text-slate-100 no-underline transition-colors hover:text-accent-ink">
+			@kixelated
+		</a>
+		<div class="flex flex-wrap items-center gap-3">
+			{
+				socials.map((social) => (
+					<a href={social.href} title={social.name} rel="me">
+						<img
+							src={`/icons/social/${social.icon}.svg`}
+							class="h-6 w-6 transition-transform hover:-rotate-6"
+							alt={social.name}
+						/>
+					</a>
+				))
+			}
+		</div>
+	</div>
+</aside>

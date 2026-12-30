@@ -1,0 +1,33 @@
+---
+layout: "@/layouts/global.astro"
+title: "Clean-Room H.264 and Opus Without C"
+description: Why media stacks are still chained to C build hell, and proving codecs with Rust and Rattle.
+date: 2026-12-30
+---
+
+# Clean-Room H.264 and Opus Without C
+
+{/* OUTLINE DRAFT: rename without leading `_` when ready to publish */}
+
+## Hook
+- Every time you touch video or audio in Rust, you end up shelling out to `ffmpeg`, compiling `libx264`, or wrestling with system `-dev` packages and C headers.
+- Worse: media decoders parse completely untrusted bytes from the internet in C. That's basically a CVE generator.
+- So I started [kodecs](https://kodecs.kixel.me): standalone Rust + Rattle codecs and Linux media bindings with zero C build dependencies.
+
+## H.264 (Fragment-by-Fragment + Proven)
+- Clean-room MIT/Apache-2.0 H.264 decoder/encoder in Rust + Rattle.
+- Decodes as fragments of a NAL unit arrive, down to the last complete macroblock (matters for ultra-low-latency live video).
+- Rattle proves the syntax parser, decoded picture buffer, CABAC register transitions, motion compensation, and residual transform kernels; Verus checks the remaining Rust parsers and reference plane layout.
+- Conformance receipts: matches **99/99** in-scope ITU-T H.264.1 streams bit-for-bit (meanwhile OpenH264 fails 43 of those streams and differs from FFmpeg on 9 of 10 High-profile 1080p captures).
+
+## Opus (All in Rattle)
+- Scalar port of `libopus 1.6.1`, written completely in Rattle.
+- Proves no input panics or reads out of bounds, so untrusted audio packets can't crash or exploit your server.
+- Matches **12/12** RFC 8251 test vectors bit-for-bit.
+
+## Linux Hardware Without `-dev` Header Hell
+- ALSA, PipeWire, VA-API, and NVIDIA libraries loaded at runtime via `dlopen`; V4L2 talks to kernel ioctls directly.
+- `cargo add` and build. No hunting for 12 distro packages just to compile.
+
+## FIN
+- Why codecs are the perfect target for AI + formal verification: dense specs, huge conformance suites, terrifying attack surfaces, and decades of C inertia.

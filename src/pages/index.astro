@@ -1,0 +1,355 @@
+---
+import MainLayout from "@/layouts/global.astro";
+import { posts, shortDate } from "@/lib/posts";
+import { SITE_DESCRIPTION, SITE_TAGLINE, SITE_TITLE } from "@/lib/site";
+
+const latest = posts.slice(0, 3);
+---
+
+<MainLayout title={SITE_TITLE} description={SITE_DESCRIPTION} cover="/og/page/home.png" chromeless>
+	<main class="home">
+		<svg id="cat" viewBox="0 0 256 256" role="img" aria-label="Hand-drawn orange cat">
+			<g id="face">
+				<use href="/avatar.svg#body" />
+				<g id="eyes">
+					<use class="eye" href="/avatar.svg#eye-l" />
+					<use class="eye" href="/avatar.svg#eye-r" />
+				</g>
+			</g>
+		</svg>
+
+		<div>
+			<h1>{SITE_TITLE}</h1>
+			<p class="subtitle">{SITE_TAGLINE}</p>
+			<nav aria-label="Links">
+				<section class="work">
+					<h2>MoQ</h2>
+					<ul>
+						<li><a href="https://moq.dev">moq.dev <span class="hint">Media over QUIC</span></a></li>
+						<li><a href="https://moq.pro">moq.pro <span class="hint">managed MoQ service</span></a></li>
+					</ul>
+				</section>
+				<section class="work">
+					<h2>Company</h2>
+					<ul>
+						<li><a href="https://kixel.us">kixel.us <span class="hint">Kixel, Corp.</span></a></li>
+						<li><a href="https://kixel.ai">kixel.ai <span class="hint">coming soon</span></a></li>
+					</ul>
+				</section>
+				<section class="projects">
+					<h2>Projects</h2>
+					<ul>
+						<li><a href="https://rind.kixel.me">rind.kixel.me <span class="hint">Rust cryptography</span></a></li>
+						<li><a href="https://klaw.kixel.me">klaw.kixel.me <span class="hint">Rust model checker</span></a></li>
+						<li><a href="https://crabx.kixel.me">crabx.kixel.me <span class="hint">npx for Rust</span></a></li>
+						<li><a href="https://max.kixel.me">max.kixel.me <span class="hint">token cost analyzer</span></a></li>
+					</ul>
+				</section>
+				<section class="social">
+					<h2>Social</h2>
+					<ul>
+						<li><a rel="me" href="https://github.com/kixelated">GitHub</a></li>
+						<li><a rel="me" href="https://x.com/kixelated">X</a></li>
+						<li><a rel="me" href="https://bsky.app/profile/kixel.me">Bluesky</a></li>
+						<li><a rel="me" href="https://www.linkedin.com/in/luke-curley-635a457/">LinkedIn</a></li>
+					</ul>
+				</section>
+				<section class="blog">
+					<div class="blog-head">
+						<h2><a href="/blog">Blog</a></h2>
+						<a class="rss" href="/rss.xml">RSS</a>
+					</div>
+					<ul>
+						{
+							latest.length > 0 ? (
+								latest.map((post) => (
+									<li>
+										<a href={post.url}>
+											<span>{post.frontmatter.title}</span>
+											<span class="hint date">{shortDate(post.frontmatter.date)}</span>
+										</a>
+									</li>
+								))
+							) : (
+								<li>
+									<a href="/blog">
+										kixel.me/blog <span class="hint">posts &amp; notes</span>
+									</a>
+								</li>
+							)
+						}
+					</ul>
+					{
+						posts.length > latest.length && (
+							<a class="all-posts" href="/blog">
+								All {posts.length} posts <span aria-hidden="true">→</span>
+							</a>
+						)
+					}
+				</section>
+			</nav>
+		</div>
+	</main>
+</MainLayout>
+
+<script>
+	// The cat leans toward the cursor and its eyes follow, more than the face, for a little depth.
+	const cat = document.getElementById("cat");
+	const face = document.getElementById("face");
+	const eyes = document.getElementById("eyes");
+
+	if (cat && face && eyes && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+		const target = { x: 0, y: 0 };
+		const now = { x: 0, y: 0 };
+		let frame = 0;
+
+		const draw = () => {
+			now.x += (target.x - now.x) * 0.12;
+			now.y += (target.y - now.y) * 0.12;
+			face.style.transform = `translate(${now.x * 3}px, ${now.y * 2}px)`;
+			eyes.style.transform = `translate(${now.x * 7}px, ${now.y * 6}px)`;
+			cat.style.transform = `perspective(600px) rotateY(${now.x * 6}deg) rotateX(${-now.y * 6}deg)`;
+			const settled = Math.abs(target.x - now.x) + Math.abs(target.y - now.y) < 0.001;
+			frame = settled ? 0 : requestAnimationFrame(draw);
+		};
+		const aim = (x: number, y: number) => {
+			target.x = x;
+			target.y = y;
+			if (!frame) frame = requestAnimationFrame(draw);
+		};
+
+		window.addEventListener("pointermove", (e) => {
+			// Skip touch taps so the cat does not stay tilted on mobile screens.
+			if (e.pointerType !== "mouse") return;
+			const r = cat.getBoundingClientRect();
+			const clamp = (v: number) => Math.max(-1, Math.min(1, v));
+			aim(
+				clamp((e.clientX - r.left - r.width / 2) / r.width),
+				clamp((e.clientY - r.top - r.height / 2) / r.height),
+			);
+		});
+		document.documentElement.addEventListener("pointerleave", () => aim(0, 0));
+
+		let blinkTimer: ReturnType<typeof setTimeout> | undefined;
+		let unblinkTimer: ReturnType<typeof setTimeout> | undefined;
+		const scheduleBlink = (delay: number) => {
+			clearTimeout(blinkTimer);
+			if (document.hidden) return;
+			blinkTimer = setTimeout(() => {
+				if (document.hidden) return;
+				cat.classList.add("blink");
+				unblinkTimer = setTimeout(() => cat.classList.remove("blink"), 140);
+				scheduleBlink(2500 + Math.random() * 5000);
+			}, delay);
+		};
+		document.addEventListener("visibilitychange", () => {
+			if (document.hidden) {
+				clearTimeout(blinkTimer);
+				clearTimeout(unblinkTimer);
+				cat.classList.remove("blink");
+			} else {
+				scheduleBlink(1500 + Math.random() * 3000);
+			}
+		});
+		scheduleBlink(2500);
+	}
+</script>
+
+<style>
+	.home {
+		min-height: 100svh;
+		display: grid;
+		grid-template-columns: auto auto;
+		align-items: center;
+		justify-content: center;
+		gap: clamp(1.5rem, 5vw, 4.5rem);
+		padding: 2rem 1.5rem;
+		font-size: 18px;
+		line-height: 1.6;
+	}
+
+	#cat {
+		width: min(76svh, 40vw, 480px);
+		height: auto;
+		display: block;
+		overflow: visible;
+	}
+
+	#cat .eye {
+		transform-box: fill-box;
+		transform-origin: center;
+		transition: transform 70ms ease-in-out;
+	}
+
+	#cat.blink .eye {
+		transform: scaleY(0.12);
+	}
+
+	h1 {
+		font-family: var(--font-display);
+		font-size: 1.3rem;
+		font-weight: 700;
+		letter-spacing: -0.02em;
+		color: #f8fafc;
+		margin: 0 0 0.15rem;
+	}
+
+	.subtitle {
+		font-size: 0.95rem;
+		color: #9caac0;
+		margin: 0 0 1.75rem;
+	}
+
+	nav {
+		display: grid;
+		grid-template-columns: repeat(2, auto);
+		gap: 1.75rem 3.25rem;
+	}
+
+	a {
+		color: #e7ecf3;
+		text-decoration: none;
+		display: inline-flex;
+		align-items: baseline;
+		gap: 0.5rem;
+		transition: color 0.14s ease;
+	}
+
+	h2 {
+		color: var(--color-accent);
+		font-family: var(--font-mono);
+		font-size: 0.78rem;
+		font-weight: 500;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		margin: 0 0 0.45rem;
+	}
+
+	h2 a {
+		color: inherit;
+	}
+
+	a:hover,
+	a:focus-visible {
+		color: var(--color-accent);
+	}
+
+	ul {
+		display: grid;
+		row-gap: 0.1rem;
+		list-style: none;
+		margin: 0;
+		padding: 0;
+	}
+
+	.hint {
+		font-size: 0.8rem;
+		color: #8594ab;
+	}
+
+	.projects ul {
+		grid-template-columns: max-content auto;
+		column-gap: 0.5rem;
+	}
+
+	.projects li,
+	.projects a {
+		display: grid;
+		grid-template-columns: subgrid;
+		grid-column: 1 / -1;
+	}
+
+	h2 a:hover,
+	h2 a:focus-visible {
+		color: var(--color-accent-ink);
+	}
+
+	.blog {
+		grid-column: 1 / -1;
+	}
+
+	.blog-head {
+		display: flex;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: 1rem;
+		margin-bottom: 0.45rem;
+	}
+
+	.blog-head h2 {
+		margin: 0;
+	}
+
+	.rss {
+		font-family: var(--font-mono);
+		font-size: 0.72rem;
+		letter-spacing: 0.07em;
+		text-transform: uppercase;
+		color: #8594ab;
+	}
+
+	.blog li a {
+		display: flex;
+		justify-content: space-between;
+		width: 100%;
+		gap: 1rem;
+	}
+
+	.date {
+		font-family: var(--font-mono);
+		font-size: 0.75rem;
+		flex-shrink: 0;
+	}
+
+	.all-posts {
+		margin-top: 0.45rem;
+		font-size: 0.85rem;
+		color: var(--color-accent-ink);
+	}
+
+	@media (max-width: 980px) {
+		.home {
+			grid-template-columns: auto;
+			justify-items: center;
+			align-content: center;
+			gap: 1.75rem;
+		}
+
+		#cat {
+			width: min(65vw, 36svh, 280px);
+		}
+	}
+
+	@media (max-width: 560px) {
+		.home {
+			padding: 1rem;
+			gap: 1rem;
+		}
+
+		#cat {
+			width: min(50vw, 25svh);
+		}
+
+		nav {
+			gap: 1.25rem;
+		}
+
+		.work a {
+			flex-direction: column;
+			gap: 0;
+			margin-bottom: 0.35rem;
+		}
+
+		.projects,
+		.social,
+		.blog {
+			grid-column: 1 / -1;
+		}
+
+		.social ul {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 0 1rem;
+		}
+	}
+</style>
