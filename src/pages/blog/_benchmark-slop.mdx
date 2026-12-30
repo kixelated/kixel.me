@@ -1,0 +1,119 @@
+---
+layout: "@/layouts/global.astro"
+title: "Benchmark Slop*"
+description: Stop posting "X is 11x faster than Y" on Twitter. The numbers are real; the conclusions are fake.
+date: 2026-12-30
+---
+
+# Benchmark Slop\*
+
+Stop posting "X is 11x faster than Y" on Twitter.
+
+LLMs are **really fucking good** at optimizing code.
+I'm not saying the benchmarks are fake.
+The numbers are almost certainly real, `hyperfine` doesn't lie, and yes, the bar chart goes way down.
+
+They just miss the bigger picture\*.
+
+\* Yes, I literally posted [crypto benchmarks](https://moq.dev/blog/rind) too. At least AES-128-GCM runs on every HTTPS request on the planet and we proved it in Lean. Still, glass houses.
+
+## 1. Cold Paths
+Congrats, you optimized a niche container conversion in `ffmpeg`.
+There's a reason it was so easy.
+
+Nobody has touched that code path in 15 years because it has **zero production impact**.
+Nobody runs that configuration.
+And even if somebody does, it's `<0.1%` of the compute in any workflow where anyone actually cares about cost.
+Your video encoder is melting the CPU; remuxing headers is a rounding error.
+
+That doesn't stop the tweet from reading: **11x faster than ffmpeg\***.
+
+\* on one cold utility path nobody has ever profiled in their life.
+
+Optimizations should focus on **hot paths**.
+Focus on actual impact, not drag racing utility functions.
+
+{/* TODO: drop in a meme or chart showing 0.1% of a flamegraph sped up 11x = 0.09% total speedup */}
+
+## 2. Rearchitecting
+"I rewrote X from Rust to Blood and it's **6x faster**."
+
+The implicit claim here is that the **language** unlocked the speedup.
+People fall for this because we've all been conditioned by JavaScript → Rust rewrites, where the two languages actually live in different universes.
+Trading a GC and boxed objects for native code is a paradigm shift.
+
+Comparing two systems languages that both lower to **LLVM** is not.
+
+When a fresh rewrite beats an existing Rust crate by 6x, it's not because the new language has magic dust.
+It's because you (or your LLM) **rearchitected it** along the way:
+- different data layout
+- fewer allocations
+- specialized for the benchmark's exact input shape
+- dropped half the generality the original crate had to support
+
+Try an experiment before tweeting the bar chart.
+Ask your LLM to **port those exact optimizations back** to the original Rust codebase.
+It will happily do it in 20 minutes, and you'll be staring at a **1x speedup**.
+
+## 3. Legacy Software
+"I rewrote [20-year-old library] in Blood and it's **Nx faster**."
+
+Again, the language didn't unlock this performance.
+You're comparing **human code vs AI code**, not languages.
+
+LLMs are absurdly good at hill climbing benchmarks, completely independent of the language.
+Give a model a tight benchmark loop and a credit card, and it will happily unroll loops, pack structs, and try 40 micro-optimizations while you sleep.
+
+Meanwhile, the human who wrote the original library in 2009 had to care about:
+- code that other humans could actually read
+- weird architectures and backwards compatibility
+- not getting paged at 3am
+- going outside
+
+Beating decade-old human code with an AI optimizer doesn't prove your language is faster.
+It proves **AI is good at hill climbing**.
+
+## 4. Sacrificing Safety
+Rust is **not** the fastest language, and has never claimed to be.
+Hand-rolled assembly and C can always be faster.
+There's a reason `unsafe` and inline `asm!` escape hatches exist.
+
+Rust was designed to **avoid fucking up**.
+Bounds checks, aliasing rules, and memory safety aren't free, and we pay that tax on purpose so untrusted bytes don't turn into a CVE.
+
+If your rewrite gets faster by ripping out checks, skipping edge cases, or leaning on a pre-alpha checker that still lets unsound patterns through, you didn't beat Rust.
+You just **traded away the whole point**.
+
+In production, you have to optimize for **both** speed and safety.
+Unfortunately, you can't tweet *"6x safer"* with a slick bar chart, so Twitter only rewards one half of the trade-off.
+
+## Proofs Over Slop
+If you actually want a language that unlocks performance in `current_year`, stop looking for fewer guardrails and start looking for **better proofs**.
+
+Personally, I like [Rattle](https://github.com/kixel-ai/rattle).
+It's Rust-like and dependently typed, and the **proofs unlock the optimizations** while *increasing* correctness.
+
+Take a plain `Vec::at` lookup in Rattle:
+
+```rust
+#[total]
+pub fn at(&self, index: usize) -> &T
+    requires { index < length self.now }
+    ensures { specs.IsAt self.now index result.now }
+{
+    unsafe { &*self.buffer.as_ptr().add(index) }
+}
+```
+
+No bounds check at runtime — not because you crossed your fingers and wrote `unsafe`, but because **every caller proved the index is in bounds**.
+Rattle's own verified `zlib` demo decompresses ~1.5x faster than `libdeflate`, with even the inline AVX-512 assembly formally proven.
+
+LLMs are good at hill climbing benchmarks.
+They're also getting weirdly good at grinding out formal proofs.
+One of those gives you Twitter engagement.
+The other gives you fast code you can actually trust in production.
+
+## FIN
+Benchmarks are great when they measure something that matters, compare apples to apples, and don't quietly delete correctness to juice the number.
+
+Until then: check the flamegraph, port the trick back, and stop drag racing cold paths.

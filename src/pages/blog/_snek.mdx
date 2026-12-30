@@ -1,0 +1,41 @@
+---
+layout: "@/layouts/global.astro"
+title: "Shipping Rattle Everywhere"
+description: Rattle proves systems code end-to-end, but only compiles to x86-64 Linux. So I built snek.
+date: 2026-12-30
+---
+
+# Shipping Rattle Everywhere
+
+{/* OUTLINE DRAFT — rename without leading `_` when ready to publish */}
+
+## Hook
+- LLMs can now write systems code faster than humans can review it.
+- Formal verification used to be academic cosplay; with AI grinding out proofs, it's suddenly practical.
+- [Rattle](https://github.com/kixel-ai/rattle) gets the ergonomics right: Rust-like syntax, AnTT contracts (`requires` / `ensures`), fast incremental checks, proved down to MIR and x86.
+- **The catch**: upstream Rattle only targets x86-64 Linux. Good luck shipping that to macOS, ARM servers, mobile, or the browser.
+
+## Why MIR Is the Cheat Code
+- Rattle's proof boundary sits at its MIR, and the MIR is tiny and structured.
+- Instead of rewriting the whole world or waiting years for backends, [snek](https://snek.kixel.me) takes Rattle's proven MIR and lowers it everywhere else:
+  - `mir2rs` → `unsafe` Rust with safe wrappers (drops straight into any Cargo workspace)
+  - `mir2llvm` → native libraries (including ARM64 macOS/Linux) and WebAssembly (`snek js`)
+  - `snek ffi` → direct bindings for C, C++, Go, Swift, Python, Kotlin, and Node without `rustc`
+- Fail-closed rule: unsupported MIR is refused by name instead of silently miscompiled.
+
+## What's Actually Proven in Production
+- Not toy Fibonacci examples — real code powering MoQ and media stacks:
+  - `kongest` (BBR3 / CUBIC congestion control)
+  - `moq_wire` (wire codecs) and `moq_mux_core` (media parsers)
+  - `moq_auth` (authorization rules: a token never grants more than its key's scope)
+  - `kodecs_h264` and `kodecs_opus` parsers and kernels
+
+## Honest Trust Boundary
+- Be blunt about what *is* proven vs what is only tested (no hype):
+  - Rattle proves up to MIR (on 64-bit `core` / `alloc`).
+  - `mir2llvm` checks emitted LLVM IR against MIR with SMT solvers before LLVM optimizes it.
+  - `mir2rs`, `rustc`, LLVM, and safe wrappers are tested, not formally proven.
+- Still way better than crossing your fingers on unverified C or vibe-coded `unsafe` Rust.
+
+## FIN
+- Why writing the scary parts (parsers, auth, congestion control, codecs) in a provable language and compiling them everywhere might be the sanest architecture for AI-written software.

@@ -1,0 +1,37 @@
+---
+layout: "@/layouts/global.astro"
+title: "Your Default Agent Settings Are Burning Money"
+description: I replayed 1.19M agent requests across four machines and found $5,653/mo in wasted tokens.
+date: 2026-12-30
+---
+
+# Your Default Agent Settings Are Burning Money
+
+{/* OUTLINE DRAFT — rename without leading `_` when ready to publish */}
+
+## Hook
+- Everyone argues about model pricing and subscription plans on Twitter.
+- Almost nobody checks what their local agent settings are actually doing to prompt caching.
+- I built [token-max](https://max.kixel.me) to replay my real Claude Code, Codex, Antigravity, and T3 Code transcripts under alternate settings — using actual request timestamps and token counts, not guesses.
+
+## The Receipts
+- 30 days across four machines: **1,190,393 requests** across **12,176 sessions**.
+- **~$70,508** at public API prices.
+- Running `token-max doctor --defaults` found **~$5,653/mo (8%)** in savings just from flipping defaults:
+  - **Subagents (`subagentPromptCacheTtl`)**: 1h cache cost ~17% less than the default 5m (~$3,940/mo saved). Every Claude Code user's subagents default to 5m.
+  - **Main agent on API keys / usage credits (`promptCacheTtl`)**: 1h cost ~37% less than 5m (~$518/mo saved).
+  - The rest: auto memory and unused/costly skills and tools bloating every cached prefix.
+
+## How Replay Works (No Prompts Uploaded)
+- Reads local transcript metadata (token counts, timestamps, IDs — never prompt text).
+- Reconstructs what was in the prompt cache at each turn, when it expired, and replays the exact same session timeline under alternative TTLs and configs.
+
+## Try It Yourself
+- One command via [crabx](https://crabx.kixel.me):
+  ```sh
+  npx @kixel/crabx token-max doctor
+  ```
+- Doesn't edit anything without confirmation; shows the measured delta on *your* actual workflow.
+
+## FIN
+- Stop guessing about token costs. Measure your own transcripts — your cache TTL is probably lighting money on fire.
