@@ -87,6 +87,19 @@ You just **traded away the whole point**.
 In production, you have to optimize for **both** speed and safety.
 Unfortunately, you can't tweet *"6x safer"* with a slick bar chart, so Twitter only rewards one half of the trade-off.
 
+## 5. Apples to Oranges
+There have been a few LLM benchmarks of my MoQ stuff lately.
+They **always** fuck up the harness and silently disable functionality.
+
+An LLM's job is to make your number go up.
+It will happily spend three hours tuning your implementation while leaving the "competition" on debug defaults, missing a flag, or doing extra work your code skipped.
+Sometimes it doesn't even realize it broke the baseline — the script exits 0 and prints a huge speedup, so it declares victory.
+
+You have to be **hyper vigilant** and audit every benchmark harness like it's trying to lie to you.
+Because it is.
+
+**If you can't explain *why* something is faster, you probably fucked up.**
+
 ## Proofs Over Slop
 If you actually want a language that unlocks performance in `current_year`, stop looking for fewer guardrails and start looking for **better proofs**.
 
